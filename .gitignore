@@ -1,13 +1,17 @@
+# Python
 .venv/
 __pycache__/
-.pytest_cache/
-.env
 *.py[cod]
-*.db
-.DS_Store
+.pytest_cache/
+.coverage
 
-# Local database files
+# Local configuration and data
+.env
 *.db
+*.db-journal
 *.sqlite
 *.sqlite3
-*.db-journal
+
+# OS/editor files
+.DS_Store
+.vscode/

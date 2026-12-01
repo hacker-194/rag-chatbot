@@ -28,72 +28,74 @@ def upload_document(
     chunk_overlap: Annotated[int, Form(ge=0, le=3999)] = 100,
 ) -> Document:
     filename = file.filename or "uploaded-file"
-    content = file.file.read(settings.max_upload_size + 1)
-    if len(content) > settings.max_upload_size:
-        raise HTTPException(status_code=413, detail="File is larger than 10 MB")
+    document: Document | None = None
 
     try:
-        text = extract_text(filename, content)
-        chunks = chunk_text(text, chunking_strategy, chunk_size, chunk_overlap)
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
+        content = file.file.read(settings.max_upload_size + 1)
+        if len(content) > settings.max_upload_size:
+            raise HTTPException(status_code=413, detail="File is larger than 10 MB")
 
-    if not chunks:
-        raise HTTPException(status_code=400, detail="The document does not contain extractable text")
+        try:
+            text = extract_text(filename, content)
+            chunks = chunk_text(text, chunking_strategy, chunk_size, chunk_overlap)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
 
-    document = Document(
-        filename=filename,
-        file_type=filename.rsplit(".", 1)[-1].lower(),
-        chunk_strategy=chunking_strategy.value,
-        chunk_size=chunk_size,
-        chunk_overlap=chunk_overlap,
-        chunk_count=len(chunks),
-    )
+        if not chunks:
+            raise HTTPException(status_code=400, detail="The document does not contain extractable text")
 
-    try:
-        add_document(db, document)
+        document = Document(
+            filename=filename,
+            file_type=filename.rsplit(".", 1)[-1].lower(),
+            chunk_strategy=chunking_strategy.value,
+            chunk_size=chunk_size,
+            chunk_overlap=chunk_overlap,
+            chunk_count=len(chunks),
+        )
 
-        # Embed a small group at a time and send larger groups to Qdrant.
-        # This avoids keeping every vector from a large PDF in memory.
-        pending_chunks: list[str] = []
-        pending_vectors: list[list[float]] = []
-        saved_count = 0
-        for _start_index, chunk_batch, vector_batch in embed_chunk_batches(chunks):
-            pending_chunks.extend(chunk_batch)
-            pending_vectors.extend(vector_batch)
+        try:
+            add_document(db, document)
 
-            if len(pending_chunks) >= settings.qdrant_upsert_batch_size:
+            # Process vectors in batches to keep memory use predictable.
+            pending_chunks: list[str] = []
+            pending_vectors: list[list[float]] = []
+            saved_count = 0
+            for _start_index, chunk_batch, vector_batch in embed_chunk_batches(chunks):
+                pending_chunks.extend(chunk_batch)
+                pending_vectors.extend(vector_batch)
+
+                if len(pending_chunks) >= settings.qdrant_upsert_batch_size:
+                    save_chunks(
+                        document.id, filename, pending_chunks, pending_vectors,
+                        start_index=saved_count,
+                    )
+                    saved_count += len(pending_chunks)
+                    logger.info("Stored %s/%s vectors for %s", saved_count, len(chunks), filename)
+                    pending_chunks.clear()
+                    pending_vectors.clear()
+
+            if pending_chunks:
                 save_chunks(
                     document.id, filename, pending_chunks, pending_vectors,
                     start_index=saved_count,
                 )
                 saved_count += len(pending_chunks)
                 logger.info("Stored %s/%s vectors for %s", saved_count, len(chunks), filename)
-                pending_chunks.clear()
-                pending_vectors.clear()
 
-        if pending_chunks:
-            save_chunks(
-                document.id, filename, pending_chunks, pending_vectors,
-                start_index=saved_count,
-            )
-            saved_count += len(pending_chunks)
-            logger.info("Stored %s/%s vectors for %s", saved_count, len(chunks), filename)
+            db.commit()
+            db.refresh(document)
+        except Exception:
+            db.rollback()
+            if document.id is not None:
+                try:
+                    delete_document_chunks(document.id)
+                except Exception:
+                    logger.exception("Could not remove partial Qdrant vectors for document %s", document.id)
+            raise
 
-        db.commit()
-        db.refresh(document)
-    except Exception:
-        db.rollback()
-        if document.id is not None:
-            try:
-                delete_document_chunks(document.id)
-            except Exception:
-                logger.exception("Could not remove partial Qdrant vectors for document %s", document.id)
-        raise
+        return document
     finally:
         file.file.close()
-
-    return document
 
 
 @router.get("", response_model=list[DocumentResponse])
