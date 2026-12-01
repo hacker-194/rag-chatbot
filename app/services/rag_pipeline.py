@@ -16,7 +16,7 @@ Document context:
 def answer_question(
     history: list[Message], question: str
 ) -> tuple[str, list[SearchResult]]:
-    # Adding recent questions helps with short follow-ups such as "what about the price?".
+
     previous_questions = [
         item["content"] for item in history if item.get("role") == "user"
     ][-2:]
