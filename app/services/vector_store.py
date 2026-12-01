@@ -15,7 +15,7 @@ class SearchResult:
 
 @lru_cache(maxsize=1)
 def get_qdrant_client():
-    # Import here so unit tests that do not need Qdrant can run without it.
+    
     from qdrant_client import QdrantClient
 
     return QdrantClient(url=settings.qdrant_url)
