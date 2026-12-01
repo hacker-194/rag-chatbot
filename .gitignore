@@ -1,17 +1,33 @@
 # Python
-.venv/
 __pycache__/
 *.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
 .pytest_cache/
 .coverage
+htmlcov/
 
-# Local configuration and data
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Environment variables and secrets
 .env
-*.db
-*.db-journal
-*.sqlite
-*.sqlite3
+.env.*
+!.env.example
 
-# OS/editor files
-.DS_Store
+# IDE
 .vscode/
+.idea/
+
+# Logs
+*.log
+
+# Claude Code local worktrees
+.claude/
+
+# Generated files
+*.sqlite3
+*.db

@@ -2,12 +2,11 @@ from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
-class Settings(BaseSettings):
-    """Application settings loaded from environment variables or .env."""
+class Settings(
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
-    app_name: str = "Palm Mind RAG API"
+    app_name: str = "RAG API"
 
     # Ollama runs locally and does not need an API key.
     ollama_base_url: str = "http://localhost:11434"

@@ -4,10 +4,8 @@ from pathlib import Path
 from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
-from app.core.config import settings
+from app.core.config import
 
-
-# Make sure the default SQLite folder exists before opening the database.
 if settings.database_url.startswith("sqlite:///"):
     database_file = settings.database_url.replace("sqlite:///", "", 1)
     if database_file != ":memory:":
