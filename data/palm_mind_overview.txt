@@ -1,0 +1,11 @@
+Palm Mind AI builds retrieval augmented generation systems for enterprise knowledge bases.
+A document is uploaded as PDF or text, split into chunks, embedded, and stored in a vector database.
+At query time the most relevant chunks are retrieved and supplied to a language model as context.
+
+Chunking strategy matters more than most teams expect.
+Fixed-size windows are simple and predictable, but they can cut sentences in half.
+Recursive splitting respects paragraphs and sentences first, which keeps retrieved passages readable.
+
+The AI/ML internship is a six-month programme based in Lalitpur with two remote days per week.
+Interviews are held online and last forty-five minutes; candidates meet the machine learning team lead.
+Applications stay open until the end of December.
