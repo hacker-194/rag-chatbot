@@ -31,3 +31,4 @@ env/
 # Generated files
 *.sqlite3
 *.db
+*.db-journal
