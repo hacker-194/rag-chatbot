@@ -45,7 +45,6 @@ rag-interview-assistant/
 │   │   ├── document.py
 │   │   ├── chat.py
 │   │   └── booking.py
-│   └── utils/
 ├── tests/
 ├── data/
 ├── .env.example
@@ -221,4 +220,4 @@ The unit tests cover chunking and booking field validation. They do not need Oll
 - Scanned PDFs without selectable text are not processed because OCR is not included.
 - Booking details are saved, but the project does not check real calendar availability or prevent duplicate time slots.
 - Redis is required for chat history and incomplete booking details.
-- The project includes no frontend because the assignment asks for a backend only.
+- The project is backend-only; no frontend is included.
