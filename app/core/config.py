@@ -8,7 +8,7 @@ class Settings(
 
     app_name: str = "RAG API"
 
-    # Ollama runs locally and does not need an API key.
+    
     ollama_base_url: str = "http://localhost:11434"
     chat_model: str = "qwen2.5:3b-instruct"
     embedding_model: str = "nomic-embed-text"
@@ -16,7 +16,7 @@ class Settings(
     ollama_context_length: int = 4096
     ollama_keep_alive: str = "10m"
 
-    # Keep embedding batches modest for machines with limited GPU memory.
+    
     embedding_batch_size: int = Field(default=32, gt=0)
     qdrant_upsert_batch_size: int = Field(default=128, gt=0)
 
