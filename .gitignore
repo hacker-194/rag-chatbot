@@ -1,13 +1,22 @@
 .venv/
+venv/
 __pycache__/
-.pytest_cache/
-.env
 *.py[cod]
-*.db
-.DS_Store
+*.egg-info/
 
-# Local database files
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+.env
+.env.*
+!.env.example
+
 *.db
 *.sqlite
 *.sqlite3
 *.db-journal
+*.log
+
+.DS_Store
