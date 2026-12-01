@@ -1,4 +1,3 @@
-"""Small client for Ollama's native HTTP API."""
 
 from functools import lru_cache
 from typing import Any
@@ -11,7 +10,6 @@ Message = dict[str, str]
 
 
 class OllamaError(RuntimeError):
-    """Raised when Ollama cannot complete a chat or embedding request."""
 
 
 @lru_cache(maxsize=1)
