@@ -161,10 +161,10 @@ This endpoint accepts multipart form data:
 Example:
 
 ```bash
-curl -X POST http://localhost:8000/api/v1/documents/upload \\
-  -F "file=@data/palm_mind_overview.txt" \\
-  -F "chunking_strategy=recursive" \\
-  -F "chunk_size=500" \\
+curl -X POST http://localhost:8000/api/v1/documents/upload \
+  -F "file=@data/palm_mind_overview.txt" \
+  -F "chunking_strategy=recursive" \
+  -F "chunk_size=500" \
   -F "chunk_overlap=80"
 ```
 
@@ -177,8 +177,8 @@ curl -X POST http://localhost:8000/api/v1/documents/upload \\
 Example request:
 
 ```bash
-curl -X POST http://localhost:8000/api/v1/chat \\
-  -H "Content-Type: application/json" \\
+curl -X POST http://localhost:8000/api/v1/chat \
+  -H "Content-Type: application/json" \
   -d '{"session_id":"candidate-001","message":"What is this document about?"}'
 ```
 
@@ -209,11 +209,17 @@ The RAG pipeline is implemented directly in Python. It does not use `RetrievalQA
 
 ## Run tests
 
+Run the unit tests from the project root:
+
 ```bash
 pytest -q
 ```
 
-The unit tests cover chunking and booking field validation. They do not need Ollama, Qdrant, or Redis to be running. Full API testing requires those services.
+The test suite includes checks for chunking, booking field validation, conversation routing (so ordinary questions do not trigger booking-detail extraction), and upload-file cleanup on validation failures.
+
+These are unit tests and are designed to run without starting Ollama, Qdrant, or Redis. They do not replace an end-to-end test of document ingestion, retrieval, multi-turn chat, and interview booking against the running services. Run those API checks separately using the local setup above.
+
+**Test status:** The tests are included in the repository, but a passing test run is not claimed here. Run `pytest -q` in your environment and check the output before treating the suite as verified.
 
 ## Current limitations
 
