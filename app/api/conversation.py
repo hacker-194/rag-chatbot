@@ -1,3 +1,4 @@
+import re
 from typing import Annotated
 
 from fastapi import APIRouter, Depends
@@ -13,34 +14,42 @@ router = APIRouter(prefix="/chat", tags=["conversation"])
 DbSession = Annotated[Session, Depends(get_db)]
 
 
+def _is_booking_request(message: str) -> bool:
+    """Return True for messages that may start an interview booking."""
+    return bool(re.search(r"\b(interview|book|booking|schedule|reschedule)\b", message, re.IGNORECASE))
+
+
 @router.post("", response_model=ChatResponse)
 def chat(request: ChatRequest, db: DbSession) -> ChatResponse:
     history: list[Message] = chat_memory.get_history(request.session_id)
-    extracted = interview_booking.extract_booking_details(history, request.message)
+    booking_in_progress = interview_booking.is_booking_in_progress(request.session_id)
+    response: ChatResponse | None = None
 
-    if extracted.intent == "book_interview" or interview_booking.is_booking_in_progress(request.session_id):
-        answer, saved_booking = interview_booking.handle_booking(
-            db, request.session_id, extracted, request.message
-        )
-        response = ChatResponse(
-            session_id=request.session_id,
-            answer=answer,
-            booking=BookingResponse.model_validate(saved_booking) if saved_booking else None,
-        )
-    else:
-        answer, results = rag_pipeline.answer_question(history, request.message)
-        sources = [
-            SourceInfo(
-                filename=result.filename,
-                chunk_index=result.chunk_index,
-                score=round(result.score, 3),
+    if booking_in_progress or _is_booking_request(request.message):
+        extracted = interview_booking.extract_booking_details(history, request.message)
+        if extracted.intent == "book_interview" or booking_in_progress:
+            answer, saved_booking = interview_booking.handle_booking(
+                db, request.session_id, extracted, request.message
             )
-            for result in results
-        ]
+            response = ChatResponse(
+                session_id=request.session_id,
+                answer=answer,
+                booking=BookingResponse.model_validate(saved_booking) if saved_booking else None,
+            )
+
+    if response is None:
+        answer, results = rag_pipeline.answer_question(history, request.message)
         response = ChatResponse(
             session_id=request.session_id,
             answer=answer,
-            sources=sources,
+            sources=[
+                SourceInfo(
+                    filename=result.filename,
+                    chunk_index=result.chunk_index,
+                    score=round(result.score, 3),
+                )
+                for result in results
+            ],
         )
 
     chat_memory.save_turn(request.session_id, request.message, response.answer)
