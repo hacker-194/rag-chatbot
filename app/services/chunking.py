@@ -34,7 +34,7 @@ def _split_recursive(text: str, limit: int, separators: list[str]) -> list[str]:
     current = ""
 
     for index, part in enumerate(parts):
-        # Keep the separator so punctuation and word spacing are not lost.
+        
         piece = part + (separator if index < len(parts) - 1 else "")
         if not piece:
             continue
@@ -59,7 +59,7 @@ def _split_recursive(text: str, limit: int, separators: list[str]) -> list[str]:
 
 
 def _recursive_chunks(text: str, chunk_size: int, overlap: int) -> list[str]:
-    # Leave room for the previous chunk's tail, which is added as overlap.
+    
     content_limit = max(1, chunk_size - overlap - 1)
     chunks = _split_recursive(
         text,
